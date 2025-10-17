@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Specification - Territory-Based Fitness App</title>
+    
+    <!-- Material Design Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --md-primary: #1976D2;
+            --md-primary-dark: #1565C0;
+            --md-primary-light: #42A5F5;
+            --md-accent: #2196F3;
+            --md-accent-light: #64B5F6;
+            --md-background: #FAFAFA;
+            --md-surface: #FFFFFF;
+            --md-text-primary: #212121;
+            --md-text-secondary: #757575;
+            --md-divider: #BDBDBD;
+            --md-success: #4CAF50;
+            --md-warning: #FF9800;
+            --md-error: #F44336;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: var(--md-text-primary);
+            background: var(--md-background);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* Material Design Elevation */
+        .elevation-2 {
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+        }
+
+        .elevation-4 {
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.20);
+        }
+
+        .elevation-8 {
+            box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.20);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--md-primary) 0%, var(--md-primary-dark) 100%);
+            color: white;
+            padding: 64px 48px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 10px 1px rgba(25,118,210,0.14), 0 3px 14px 2px rgba(25,118,210,0.12), 0 5px 5px -3px rgba(25,118,210,0.20);
+        }
+
+        .header h1 {
+            font-size: 2.75rem;
+            margin-bottom: 16px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+        }
+
+        .header-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 16px 20px;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.125rem;
+            font-weight: 400;
+            margin-top: 8px;
+        }
+
+        /* Material Design Card */
+        .section {
+            background: var(--md-surface);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.20);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--md-primary);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--md-primary);
+            font-weight: 500;
+            letter-spacing: 0.25px;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--md-text-primary);
+            margin-top: 24px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* Material Design Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: var(--md-primary);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--md-divider);
+        }
+
+        tr:hover {
+            background: #E3F2FD;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .benefits-list {
+            list-style: none;
+            margin: 16px 0;
+        }
+
+        .benefits-list li {
+            padding: 12px 0;
+            padding-left: 36px;
+            position: relative;
+            color: var(--md-text-primary);
+        }
+
+        .benefits-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            top: 12px;
+            color: var(--md-success);
+            font-weight: bold;
+            font-size: 1.25rem;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tradeoffs-list {
+            list-style: none;
+            margin: 16px 0;
+        }
+
+        .tradeoffs-list li {
+            padding: 12px 0;
+            padding-left: 36px;
+            position: relative;
+            color: var(--md-text-primary);
+        }
+
+        .tradeoffs-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            top: 12px;
+            color: var(--md-warning);
+            font-weight: bold;
+            font-size: 1.25rem;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Material Design Stepper */
+        .flow-steps {
+            counter-reset: step-counter;
+            list-style: none;
+            margin: 24px 0;
+        }
+
+        .flow-steps li {
+            counter-increment: step-counter;
+            padding: 16px 16px 16px 64px;
+            position: relative;
+            margin-bottom: 12px;
+            background: #E3F2FD;
+            border-radius: 4px;
+            border-left: 4px solid var(--md-primary);
+            transition: all 0.2s ease;
+        }
+
+        .flow-steps li:hover {
+            background: #BBDEFB;
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+        }
+
+        .flow-steps li:before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--md-primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .diagram-container {
+            margin: 32px 0;
+            padding: 24px;
+            background: #E3F2FD;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid #90CAF9;
+        }
+
+        .diagram-title {
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: var(--md-primary);
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        code {
+            background: #263238;
+            color: #80CBC4;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Roboto Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 0.875em;
+        }
+
+        pre {
+            background: #263238;
+            color: #ECEFF1;
+            padding: 24px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 24px 0;
+            font-family: 'Roboto Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+        }
+
+        /* Material Design Chips/Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            margin: 4px;
+            letter-spacing: 0.25px;
+        }
+
+        .badge-success {
+            background: #C8E6C9;
+            color: #1B5E20;
+        }
+
+        .badge-warning {
+            background: #FFE0B2;
+            color: #E65100;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        /* Material Design Card variant */
+        .option-card {
+            background: var(--md-surface);
+            padding: 24px;
+            border-radius: 4px;
+            border: 1px solid #BBDEFB;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+        }
+
+        .option-card:hover {
+            border-color: var(--md-primary);
+            box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.20);
+            transform: translateY(-2px);
+        }
+
+        .option-card h3 {
+            margin-top: 0;
+            color: var(--md-primary);
+        }
+
+        /* Material Design Chip - Recommended */
+        .recommended-badge {
+            background: var(--md-success);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+            box-shadow: 0 2px 2px 0 rgba(76,175,80,0.14), 0 3px 1px -2px rgba(76,175,80,0.12), 0 1px 5px 0 rgba(76,175,80,0.20);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 25px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        /* Architecture Diagram Styles - Material Design */
+        .arch-diagram {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .arch-option {
+            flex: 1;
+            min-width: 280px;
+            max-width: 450px;
+        }
+
+        .arch-box {
+            background: var(--md-surface);
+            border: 2px solid #90CAF9;
+            border-radius: 4px;
+            padding: 16px;
+            margin: 12px 0;
+            text-align: center;
+            font-weight: 500;
+            color: var(--md-text-primary);
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+            transition: all 0.2s ease;
+        }
+
+        .arch-box:hover {
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.20);
+        }
+
+        .arch-box.primary {
+            background: var(--md-primary);
+            color: white;
+            border-color: var(--md-primary);
+        }
+
+        .arch-box.secondary {
+            background: var(--md-accent);
+            color: white;
+            border-color: var(--md-accent);
+        }
+
+        .arch-box.tertiary {
+            background: #42A5F5;
+            color: white;
+            border-color: #42A5F5;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #90CAF9;
+            margin: 8px 0;
+        }
+
+        /* Database Schema Styles - Material Design */
+        .schema-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .table-box {
+            background: var(--md-surface);
+            border: 2px solid var(--md-primary);
+            border-radius: 4px;
+            min-width: 200px;
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.20);
+            transition: all 0.2s ease;
+        }
+
+        .table-box:hover {
+            box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.20);
+            transform: translateY(-2px);
+        }
+
+        .table-header {
+            background: var(--md-primary);
+            color: white;
+            padding: 12px 16px;
+            font-weight: 500;
+            border-radius: 2px 2px 0 0;
+            letter-spacing: 0.25px;
+        }
+
+        .table-field {
+            padding: 10px 16px;
+            border-bottom: 1px solid #E0E0E0;
+            font-size: 0.875rem;
+            font-family: 'Roboto Mono', 'Monaco', 'Courier New', monospace;
+        }
+
+        .table-field:last-child {
+            border-bottom: none;
+        }
+
+        .table-field.pk {
+            color: var(--md-primary);
+            font-weight: 500;
+            background: #E3F2FD;
+        }
+
+        .table-field.fk {
+            color: var(--md-success);
+            font-weight: 500;
+            background: #F1F8E9;
+        }
+
+        .notification-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        /* Material Design Card with gradient */
+        .notif-box {
+            background: linear-gradient(135deg, var(--md-primary) 0%, var(--md-primary-dark) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 5px 0 rgba(25,118,210,0.14), 0 1px 10px 0 rgba(25,118,210,0.12), 0 2px 4px -1px rgba(25,118,210,0.20);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .notif-box:hover {
+            box-shadow: 0 8px 10px 1px rgba(25,118,210,0.14), 0 3px 14px 2px rgba(25,118,210,0.12), 0 5px 5px -3px rgba(25,118,210,0.20);
+            transform: translateY(-2px);
+        }
+
+        .notif-box h4 {
+            font-size: 1.125rem;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .notif-box p {
+            font-size: 0.875rem;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Technical Specification Document</h1>
+            <div class="header-info">
+                <div class="info-item">
+                    <div class="info-label">Product</div>
+                    <div class="info-value">Territory-Based Fitness App</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Platform</div>
+                    <div class="info-value">iOS & Android</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Frontend</div>
+                    <div class="info-value">Flutter + BLoC</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Backend</div>
+                    <div class="info-value">Supabase + Go Service</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>1. Technology Stack Overview</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Mobile</strong></td>
+                        <td>Flutter + BLoC</td>
+                        <td>Cross platform mobile app with clean architecture</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maps</strong></td>
+                        <td>MapLibre GL</td>
+                        <td>High quality vector map rendering</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Backend Database</strong></td>
+                        <td>Supabase (Postgres + PostGIS)</td>
+                        <td>Stores users, activities, location points, and ownership data</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Authentication</strong></td>
+                        <td>Supabase Auth</td>
+                        <td>Secure login (Email, Google, Apple)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Realtime</strong></td>
+                        <td>Supabase Realtime</td>
+                        <td>Broadcasts territory updates to users in real time</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Geo Engine</strong></td>
+                        <td>H3 (Uber's grid system)</td>
+                        <td>Converts GPS tracks into hexagonal map cells</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tiles</strong></td>
+                        <td>Tegola or pg_tileserv + CDN</td>
+                        <td>Serves vector map tiles with ownership colors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Push Notifications</strong></td>
+                        <td>Firebase Cloud Messaging</td>
+                        <td>Sends dethroned alerts, activity updates, and monthly summaries</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Queue (Hybrid)</strong></td>
+                        <td>Pub/Sub or SQS</td>
+                        <td>Manages background geo processing jobs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CI/CD</strong></td>
+                        <td>Codemagic + GitHub Actions</td>
+                        <td>Automated build and deployment</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>2. Backend Architecture Options</h2>
+
+            <div class="two-column">
+                <div class="option-card">
+                    <h3>A. Hybrid Approach<span class="recommended-badge">Recommended</span></h3>
+                    <p style="margin: 15px 0;">This approach splits the system into two parts:</p>
+                    
+                    <h4 style="color: #424242; margin-top: 20px; margin-bottom: 10px; font-weight: 500;">1. Edge Functions (Lightweight)</h4>
+                    <ul style="margin-left: 20px; color: #616161;">
+                        <li>Handles login, data upload, and job creation</li>
+                        <li>Connects directly to the Supabase database</li>
+                        <li>Sends small and quick requests</li>
+                    </ul>
+
+                    <h4 style="color: #424242; margin-top: 20px; margin-bottom: 10px; font-weight: 500;">2. Go Service (Heavy Processing)</h4>
+                    <ul style="margin-left: 20px; color: #616161;">
+                        <li>Handles GPS validation, geo calculations, and ownership updates</li>
+                        <li>Serves vector tiles for the map</li>
+                        <li>Scales independently to handle many users at once</li>
+                    </ul>
+
+                    <h4 style="color: #4CAF50; margin-top: 24px; margin-bottom: 12px; font-weight: 500;">Benefits</h4>
+                    <ul class="benefits-list">
+                        <li>Fast to build and easy to maintain</li>
+                        <li>Serverless functions handle simple requests efficiently</li>
+                        <li>The Go service handles heavy work without slowing down the app</li>
+                        <li>Very scalable over time</li>
+                    </ul>
+                </div>
+
+                <div class="option-card">
+                    <h3>B. Full Go Backend</h3>
+                    <p style="margin: 15px 0;">In this approach, one Go backend handles everything:</p>
+                    
+                    <ul style="margin-left: 20px; color: #616161; margin-top: 20px;">
+                        <li>Auth</li>
+                        <li>GPS data uploads</li>
+                        <li>Geo calculations</li>
+                        <li>Notifications</li>
+                        <li>Tile serving</li>
+                    </ul>
+
+                    <h4 style="color: #4CAF50; margin-top: 24px; margin-bottom: 12px; font-weight: 500;">Benefits</h4>
+                    <ul class="benefits-list">
+                        <li>One backend to maintain</li>
+                        <li>Maximum control over performance and behavior</li>
+                    </ul>
+
+                    <h4 style="color: #FF9800; margin-top: 24px; margin-bottom: 12px; font-weight: 500;">Tradeoffs</h4>
+                    <ul class="tradeoffs-list">
+                        <li>More engineering work at the start</li>
+                        <li>Requires building more features from scratch</li>
+                        <li>Harder to integrate directly with Supabase's built-in tools</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Architecture Comparison</div>
+                <div class="arch-diagram">
+                    <div class="arch-option">
+                        <h4 style="text-align: center; color: #1976D2; margin-bottom: 16px; font-weight: 500;">Hybrid Approach</h4>
+                        <div class="arch-box primary">Flutter App</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box secondary">Supabase Edge Functions</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box tertiary">Message Queue</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box secondary">Go Service (Processing)</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box primary">Postgres + PostGIS</div>
+                    </div>
+
+                    <div class="arch-option">
+                        <h4 style="text-align: center; color: #1976D2; margin-bottom: 16px; font-weight: 500;">Go-Only Approach</h4>
+                        <div class="arch-box primary">Flutter App</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box secondary">Go Backend (All APIs)</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-box primary">Postgres + PostGIS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>3. How the Data Flows</h2>
+            <ol class="flow-steps">
+                <li>The app records GPS points while users run or cycle.</li>
+                <li>GPS data is sent to the backend every few seconds.</li>
+                <li>If using the <strong>Hybrid approach</strong>, Edge Functions add a job to a queue. The Go service picks it up and processes it.</li>
+                <li>The Go service validates the activity, converts it to hex cells, applies territory rules, and updates the database.</li>
+                <li>Supabase Realtime sends map updates to other users nearby.</li>
+                <li>Tegola serves updated map tiles.</li>
+                <li>Firebase Cloud Messaging sends push notifications if users lose territory or when results are ready.</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>4. Database Schema</h2>
+            <p style="margin-bottom: 24px; color: #616161;"><strong>Note:</strong> The following structure shows how data is organized to support users, activities, GPS tracking, and territory ownership but is by no means final. As the application gets built, things can change in the data structure. This is just a sample.</p>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Entity Relationship Diagram</div>
+                <div class="schema-diagram">
+                    <div class="table-box">
+                        <div class="table-header">users</div>
+                        <div class="table-field pk">id (PK)</div>
+                        <div class="table-field">handle</div>
+                        <div class="table-field">avatar_url</div>
+                        <div class="table-field">created_at</div>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-header">activities</div>
+                        <div class="table-field pk">id (PK)</div>
+                        <div class="table-field fk">user_id (FK)</div>
+                        <div class="table-field">sport</div>
+                        <div class="table-field">started_at</div>
+                        <div class="table-field">ended_at</div>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-header">activity_points</div>
+                        <div class="table-field fk">activity_id (FK)</div>
+                        <div class="table-field">seq</div>
+                        <div class="table-field">lat, lon</div>
+                        <div class="table-field">ts, accuracy</div>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-header">hex_cells</div>
+                        <div class="table-field pk">h3 (PK)</div>
+                        <div class="table-field">res</div>
+                        <div class="table-field">centroid</div>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-header">hex_ownership</div>
+                        <div class="table-field fk">h3 (FK)</div>
+                        <div class="table-field fk">owner_user_id (FK)</div>
+                        <div class="table-field">sport</div>
+                        <div class="table-field">score</div>
+                        <div class="table-field">timestamps</div>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-header">claims</div>
+                        <div class="table-field pk">id (PK)</div>
+                        <div class="table-field fk">user_id (FK)</div>
+                        <div class="table-field fk">activity_id (FK)</div>
+                        <div class="table-field fk">h3 (FK)</div>
+                        <div class="table-field">method</div>
+                        <div class="table-field">sport</div>
+                        <div class="table-field">area_m2</div>
+                        <div class="table-field">timestamp</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px; padding: 20px; background: white; border-radius: 4px; border-left: 4px solid #1976D2; box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);">
+                    <h4 style="color: #212121; margin-bottom: 12px; font-weight: 500;">Key Relationships</h4>
+                    <ul style="color: #616161; margin-left: 20px;">
+                        <li>Each <strong>user</strong> has multiple <strong>activities</strong></li>
+                        <li>Each <strong>activity</strong> has many GPS <strong>points</strong></li>
+                        <li><strong>Claims</strong> link activities to hex cells to mark captured territory</li>
+                        <li><strong>Ownership</strong> shows who currently controls each hex cell</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>5. Notifications and Realtime Updates</h2>
+            
+            <h3 style="margin-top: 20px;">Realtime Updates</h3>
+            <p style="color: #616161; margin: 12px 0;">Supabase channels broadcast territory changes to users in the same city or region. Maps update instantly without requiring a refresh.</p>
+
+            <h3>Push Notifications</h3>
+            <div class="notification-boxes">
+                <div class="notif-box">
+                    <h4>Dethroned Alert</h4>
+                    <p>"You have been dethroned" when someone takes your cell</p>
+                </div>
+                <div class="notif-box">
+                    <h4>Territory Attack</h4>
+                    <p>"Your area is under attack" for nearby changes</p>
+                </div>
+                <div class="notif-box">
+                    <h4>Monthly Wrap-Up</h4>
+                    <p>"Monthly wrap-up" with competition results</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>6. Tile Server and Map Rendering</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0;">
+                <div style="padding: 20px; background: #E3F2FD; border-radius: 4px; border-left: 4px solid #1976D2; box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);">
+                    <h4 style="color: #212121; margin-bottom: 12px; font-weight: 500;">Tile Generation</h4>
+                    <p style="color: #616161; font-size: 0.875rem;">Tegola or pg_tileserv runs next to the database, reading ownership data and converting it into vector tiles.</p>
+                </div>
+                <div style="padding: 20px; background: #E3F2FD; border-radius: 4px; border-left: 4px solid #2196F3; box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);">
+                    <h4 style="color: #212121; margin-bottom: 12px; font-weight: 500;">Performance</h4>
+                    <p style="color: #616161; font-size: 0.875rem;">Tiles are cached on a CDN for fast delivery worldwide.</p>
+                </div>
+            </div>
+            <div style="padding: 20px; background: #E3F2FD; border-radius: 4px; border-left: 4px solid #42A5F5; margin-top: 20px; box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);">
+                <h4 style="color: #212121; margin-bottom: 12px; font-weight: 500;">Client Rendering</h4>
+                <p style="color: #616161; font-size: 0.875rem;">The Flutter app uses <strong>MapLibre GL</strong> to display these tiles with ownership colors, providing a smooth and interactive map experience.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>7. Summary Comparison</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Hybrid (Edge + Go)</th>
+                        <th>Go-Only</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Speed to build</strong></td>
+                        <td><span class="badge badge-success">Fast</span></td>
+                        <td><span class="badge badge-warning">Slower initially</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scalability</strong></td>
+                        <td><span class="badge badge-success">High</span></td>
+                        <td><span class="badge badge-success">High</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maintenance</strong></td>
+                        <td>Moderate</td>
+                        <td>Higher</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Supabase integration</strong></td>
+                        <td><span class="badge badge-success">Easy</span></td>
+                        <td><span class="badge badge-warning">More custom</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best for</strong></td>
+                        <td>Launch and scale</td>
+                        <td>Long term custom control</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: center; padding: 40px; color: #757575; font-size: 0.875rem;">
+            <p>Technical Specification Document • Territory-Based Fitness App</p>
+            <p style="margin-top: 12px;">© 2025 • All Rights Reserved</p>
+        </div>
+    </div>
+</body>
+</html>
